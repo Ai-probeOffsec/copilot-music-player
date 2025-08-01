@@ -1,0 +1,44 @@
+{
+  "name": "copilot-music-player",
+  "displayName": "Copilot Music Player",
+  "description": "Plays music when GitHub Copilot is generating a response.",
+  "version": "0.0.1",
+  "publisher": "gemini",
+  "engines": {
+    "vscode": "^1.89.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "enabledApiProposals": [
+    "copilot"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onChatParticipant:copilot-music-player"
+  ],
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "copilot-music-player",
+        "name": "copilot-music-player",
+        "description": "Plays music while generating responses."
+      }
+    ]
+  },
+  "main": "./out/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/play-sound": "^1.1.2",
+    "@types/vscode": "^1.89.0",
+    "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "@vscode/copilot-api": "^0.1.3",
+    "play-sound": "^1.1.6"
+  }
+}
