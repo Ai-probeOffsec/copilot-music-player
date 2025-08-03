@@ -109,9 +109,7 @@ function playMusic(context) {
         return; // Music is already playing and set to loop
     }
     shouldLoopMusic = true;
-    console.log('playMusic called. Current playlist:', JSON.stringify(playlist));
     if (playlist.length === 0) {
-        console.log('Playlist is empty, adding default song.');
         const defaultSong = path.join(context.extensionPath, 'resources', 'raj_music.mp3');
         // We don't save the default song to the persistent playlist.
         // It's only used for the current session if the playlist is empty.
@@ -126,12 +124,10 @@ function playSongFromList(context, list) {
     let currentSongIndex = 0;
     const startPlaying = () => {
         if (!shouldLoopMusic || list.length === 0) {
-            console.log('Stopping music loop.');
             stopMusic();
             return;
         }
         const audioFilePath = list[currentSongIndex];
-        console.log(`Attempting to play from index ${currentSongIndex}: ${audioFilePath}`);
         if (!audioFilePath) {
             vscode.window.showErrorMessage('Invalid audio file path. Cannot play music.');
             stopMusic();
@@ -140,8 +136,6 @@ function playSongFromList(context, list) {
         musicProcess = player.play(audioFilePath, (err) => {
             if (err) {
                 console.error('Error playing music:', err);
-                // The error message from the user indicates the library is working, but the file is missing.
-                // Let's make the error message more specific.
                 if (err.message && err.message.includes('No audio file specified')) {
                     vscode.window.showErrorMessage(`Failed to play music: The playlist seems to be empty or the file path is wrong.`);
                 }
@@ -159,7 +153,6 @@ function playSongFromList(context, list) {
     startPlaying();
 }
 function stopMusic() {
-    console.log('stopMusic called.');
     shouldLoopMusic = false;
     if (musicProcess) {
         musicProcess.kill();
@@ -167,14 +160,12 @@ function stopMusic() {
     }
 }
 function activate(context) {
-    console.log('Congratulations, your extension "copilot-music-player" is now active!');
     // Load the playlist from global state
     const savedPlaylist = context.globalState.get('playlist');
     if (savedPlaylist) {
-        console.log('Loaded playlist from storage:', savedPlaylist);
         playlist = savedPlaylist;
     }
-    let panel = undefined;
+    panel = undefined;
     context.subscriptions.push(vscode.commands.registerCommand('copilot-music-player.addSong', () => {
         if (panel) {
             panel.reveal(vscode.ViewColumn.One);
@@ -199,11 +190,9 @@ function activate(context) {
                         });
                         if (uris) {
                             const newSongs = uris.map(uri => uri.fsPath);
-                            console.log('Replacing playlist with new songs:', newSongs);
                             playlist = newSongs; // Replace the old playlist
                             // Save the updated playlist to global state
                             await context.globalState.update('playlist', playlist);
-                            console.log('Saved updated playlist to storage.');
                             if (panel) {
                                 panel.webview.postMessage({ command: 'updatePlaylist', playlist });
                             }
@@ -214,7 +203,6 @@ function activate(context) {
         }
     }));
     if (vscode.lm && vscode.chat) {
-        console.log('vscode.lm and vscode.chat are available!');
         const participant = vscode.chat.createChatParticipant('copilot-music-player', async (request, chatContext, response, token) => {
             response.progress('Thinking...');
             try {
@@ -245,9 +233,6 @@ function activate(context) {
             }
         });
         context.subscriptions.push(participant);
-    }
-    else {
-        console.log('vscode.lm or vscode.chat is NOT available.');
     }
 }
 function deactivate() {

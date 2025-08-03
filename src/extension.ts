@@ -1,4 +1,3 @@
-
 import * as vscode from 'vscode';
 import * as path from 'path';
 const player = require('play-sound')({});
@@ -82,10 +81,7 @@ function playMusic(context: vscode.ExtensionContext) {
 
     shouldLoopMusic = true;
 
-    console.log('playMusic called. Current playlist:', JSON.stringify(playlist));
-
     if (playlist.length === 0) {
-        console.log('Playlist is empty, adding default song.');
         const defaultSong = path.join(context.extensionPath, 'resources', 'raj_music.mp3');
         // We don't save the default song to the persistent playlist.
         // It's only used for the current session if the playlist is empty.
@@ -101,13 +97,11 @@ function playSongFromList(context: vscode.ExtensionContext, list: string[]) {
 
     const startPlaying = () => {
         if (!shouldLoopMusic || list.length === 0) {
-            console.log('Stopping music loop.');
             stopMusic();
             return;
         }
 
         const audioFilePath = list[currentSongIndex];
-        console.log(`Attempting to play from index ${currentSongIndex}: ${audioFilePath}`);
 
         if (!audioFilePath) {
             vscode.window.showErrorMessage('Invalid audio file path. Cannot play music.');
@@ -118,8 +112,6 @@ function playSongFromList(context: vscode.ExtensionContext, list: string[]) {
         musicProcess = player.play(audioFilePath, (err: any) => {
             if (err) {
                 console.error('Error playing music:', err);
-                // The error message from the user indicates the library is working, but the file is missing.
-                // Let's make the error message more specific.
                 if (err.message && err.message.includes('No audio file specified')) {
                      vscode.window.showErrorMessage(`Failed to play music: The playlist seems to be empty or the file path is wrong.`);
                 } else {
@@ -139,7 +131,6 @@ function playSongFromList(context: vscode.ExtensionContext, list: string[]) {
 }
 
 function stopMusic() {
-    console.log('stopMusic called.');
     shouldLoopMusic = false;
     if (musicProcess) {
         musicProcess.kill();
@@ -148,16 +139,13 @@ function stopMusic() {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-    console.log('Congratulations, your extension "copilot-music-player" is now active!');
-
     // Load the playlist from global state
     const savedPlaylist = context.globalState.get<string[]>('playlist');
     if (savedPlaylist) {
-        console.log('Loaded playlist from storage:', savedPlaylist);
         playlist = savedPlaylist;
     }
 
-    let panel: vscode.WebviewPanel | undefined = undefined;
+    panel = undefined;
 
     context.subscriptions.push(
         vscode.commands.registerCommand('copilot-music-player.addSong', () => {
@@ -197,12 +185,10 @@ export function activate(context: vscode.ExtensionContext) {
 
                                 if (uris) {
                                     const newSongs = uris.map(uri => uri.fsPath);
-                                    console.log('Replacing playlist with new songs:', newSongs);
                                     playlist = newSongs; // Replace the old playlist
 
                                     // Save the updated playlist to global state
                                     await context.globalState.update('playlist', playlist);
-                                    console.log('Saved updated playlist to storage.');
 
                                     if (panel) {
                                         panel.webview.postMessage({ command: 'updatePlaylist', playlist });
@@ -219,8 +205,6 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     if (vscode.lm && vscode.chat) {
-        console.log('vscode.lm and vscode.chat are available!');
-
         const participant = vscode.chat.createChatParticipant('copilot-music-player', async (request, chatContext, response, token) => {
             response.progress('Thinking...');
 
@@ -258,9 +242,6 @@ export function activate(context: vscode.ExtensionContext) {
         });
 
         context.subscriptions.push(participant);
-
-    } else {
-        console.log('vscode.lm or vscode.chat is NOT available.');
     }
 }
 
