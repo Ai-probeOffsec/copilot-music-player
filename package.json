@@ -1,23 +1,36 @@
 {
   "name": "copilot-music-player",
   "displayName": "Copilot Music Player",
-  "description": "Plays music when GitHub Copilot is generating a response.",
-  "version": "0.0.1",
-  "publisher": "gemini",
+  "description": "Plays your favorite music while you wait for GitHub Copilot to generate a response. Comes with a default track, or you can add your own MP3s!",
+  "version": "1.0.0",
+  "publisher": "probeoffsec",
   "engines": {
     "vscode": "^1.89.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/probeoffsec/copilot-music-player.git"
+  },
+  "icon": "images/icon.png",
   "categories": [
-    "Other"
+    "Other",
+    "Fun"
   ],
   "enabledApiProposals": [
     "copilot"
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onChatParticipant:copilot-music-player"
+    "onChatParticipant:copilot-music-player",
+    "onCommand:copilot-music-player.addSong"
   ],
   "contributes": {
+    "commands": [
+      {
+        "command": "copilot-music-player.addSong",
+        "title": "Add Song to Copilot Music Player"
+      }
+    ],
     "chatParticipants": [
       {
         "id": "copilot-music-player",
